@@ -57,7 +57,7 @@ The following are **not** considered security vulnerabilities in this project:
   [Renovate](https://github.com/renovatebot/renovate) and addressed through
   regular dependency updates.
 - Issues only reproducible on architectures or base image versions other than
-  those listed in `wireguard/build.yaml`.
+  those in `wireguard/config.yaml` and `wireguard/Dockerfile`.
 - Issues in WireGuard or `wireguard-go` themselves; please report those
   directly to the [WireGuard project](https://www.wireguard.com/#contact).
 - Weaknesses resulting from configuration the operator supplied themselves,
