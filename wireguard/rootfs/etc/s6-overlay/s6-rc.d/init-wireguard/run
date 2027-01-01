@@ -31,8 +31,8 @@ declare server_public_key
 declare table
 
 if ! bashio::fs.directory_exists '/ssl/wireguard'; then
-    mkdir -p /ssl/wireguard ||
-        bashio::exit.nok "Could not create wireguard storage folder!"
+    mkdir -p /ssl/wireguard \
+        || bashio::exit.nok "Could not create wireguard storage folder!"
 fi
 
 # Get interface and config file location
@@ -72,10 +72,10 @@ if bashio::config.has_value 'server.private_key'; then
 else
     if ! bashio::fs.file_exists '/ssl/wireguard/private_key'; then
         umask 077 || bashio::exit.nok "Could not set a proper umask"
-        wg genkey > /ssl/wireguard/private_key ||
-            bashio::exit.nok "Could not generate private key!"
+        wg genkey > /ssl/wireguard/private_key \
+            || bashio::exit.nok "Could not generate private key!"
     fi
-    server_private_key=$(</ssl/wireguard/private_key)
+    server_private_key=$(< /ssl/wireguard/private_key)
 fi
 
 # Get the server pubic key
@@ -102,7 +102,7 @@ fi
 # Post Up & Down defaults
 post_up="iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE"
 post_down="iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE"
-if [[ $(</proc/sys/net/ipv4/ip_forward) -eq 0 ]]; then
+if [[ $(< /proc/sys/net/ipv4/ip_forward) -eq 0 ]]; then
     bashio::log.warning
     bashio::log.warning "IP forwarding is disabled on the host system!"
     bashio::log.warning "You can still use WireGuard to access Hass.io,"
@@ -191,8 +191,8 @@ for peer in $(bashio::config 'peers|keys'); do
     pre_shared_key=$(bashio::config "peers[${peer}].pre_shared_key")
 
     # Create directory for storing client configuration
-    mkdir -p "${config_dir}" ||
-        bashio::exit.nok "Failed creating client folder for ${name}"
+    mkdir -p "${config_dir}" \
+        || bashio::exit.nok "Failed creating client folder for ${name}"
 
     # Get the private key
     peer_private_key=""
@@ -203,10 +203,10 @@ for peer in $(bashio::config 'peers|keys'); do
         # or generate one if needed.
         if ! bashio::fs.file_exists "${config_dir}/private_key"; then
             umask 077 || bashio::exit.nok "Could not set a proper umask"
-            wg genkey > "${config_dir}/private_key" ||
-                bashio::exit.nok "Could not generate private key for ${name}!"
+            wg genkey > "${config_dir}/private_key" \
+                || bashio::exit.nok "Could not generate private key for ${name}!"
         fi
-        peer_private_key=$(<"${config_dir}/private_key")
+        peer_private_key=$(< "${config_dir}/private_key")
     fi
 
     # Get the public key
@@ -223,7 +223,10 @@ for peer in $(bashio::config 'peers|keys'); do
         [[ "${address}" == *"/"* ]] || address="${address}/24"
         list+=("${address}")
     done
-    addresses=$(IFS=", "; echo "${list[*]}")
+    addresses=$(
+        IFS=", "
+        echo "${list[*]}"
+    )
 
     # Determine allowed IPs for server side config, by default use
     # peer defined addresses.
@@ -240,7 +243,10 @@ for peer in $(bashio::config 'peers|keys'); do
             list+=("${address}")
         done
     fi
-    allowed_ips=$(IFS=", "; echo "${list[*]}")
+    allowed_ips=$(
+        IFS=", "
+        echo "${list[*]}"
+    )
 
     # Determine persistent keep alive
     keep_alive=25
