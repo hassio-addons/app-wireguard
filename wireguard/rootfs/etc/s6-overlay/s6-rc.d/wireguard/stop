@@ -1,0 +1,13 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community App: WireGuard
+# Stops WireGuard, which also runs the commands of the user for that
+# ==============================================================================
+declare config
+
+bashio::log.info "Stopping WireGuard..."
+
+for config in /etc/wireguard/*.conf; do
+    wg-quick down "$(basename "${config}" .conf)"
+done
