@@ -28,14 +28,14 @@ while true; do
             transfer_tx="${line[7]}"
 
             peer=$(bashio::var.json \
-                    'endpoint' "${endpoint}" \
-                    'latest_handshake' "^${latest_handshake}" \
-                    'transfer_rx' "^${transfer_rx}" \
-                    'transfer_tx' "^${transfer_tx}")
+                'endpoint' "${endpoint}" \
+                'latest_handshake' "^${latest_handshake}" \
+                'transfer_rx' "^${transfer_rx}" \
+                'transfer_tx' "^${transfer_tx}")
 
             filename=$(sha1sum <<< "${public_key}" | awk '{ print $1 }')
             if bashio::fs.file_exists "/var/lib/wireguard/${filename}"; then
-                name=$(<"/var/lib/wireguard/${filename}")
+                name=$(< "/var/lib/wireguard/${filename}")
                 peers+=("${name}")
                 peers+=("^${peer}")
             fi
