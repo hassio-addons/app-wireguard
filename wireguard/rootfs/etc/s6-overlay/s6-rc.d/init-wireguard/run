@@ -280,7 +280,7 @@ for peer in $(bashio::config 'peers|keys'); do
     # Write client configuration file
     {
         echo "[Interface]"
-        bashio::fs.file_exists "${config_dir}/private_key" \
+        bashio::var.has_value "${peer_private_key}" \
             && echo "PrivateKey = ${peer_private_key}"
         echo "Address = ${addresses}"
         echo "DNS = ${dns}"
@@ -289,6 +289,8 @@ for peer in $(bashio::config 'peers|keys'); do
         echo ""
         echo "[Peer]"
         echo "PublicKey = ${server_public_key}"
+        bashio::config.has_value "peers[${peer}].pre_shared_key" \
+            && echo "PresharedKey = ${pre_shared_key}"
         echo "Endpoint = ${host}:${port}"
         echo "AllowedIPs = ${allowed_ips}"
         echo "PersistentKeepalive = ${keep_alive}"
