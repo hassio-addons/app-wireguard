@@ -304,7 +304,7 @@ By default or when unspecified, this option is set to 25 seconds. This is
 different from the WireGuard default, since the use case for this app is
 most likely to be installed in home setups behind a NAT.
 
-If set to "off", this option is disabled.
+Set it to `0` to turn this off.
 
 ### Option: `peers.endpoint` _(optional)_
 
